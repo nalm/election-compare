@@ -768,5 +768,62 @@ document.getElementById("level-btns").addEventListener("click", e => {
 // 창 크기 변경 시 재렌더
 window.addEventListener("resize", () => { if (geoData) render(); });
 </script>
+
+<script>
+(() => {
+  const publicUrl = new URL('https://election-compare.vercel.app/');
+  if (location.origin !== publicUrl.origin || location.pathname !== publicUrl.pathname) return;
+
+  const measurementId = 'G-XLD3LC04LS';
+  const projectId = 'election-compare';
+  const preference = 'nalm-analytics:' + projectId;
+  const disabled = 'ga-disable-' + measurementId;
+  let allowed = false;
+  let started = false;
+  try { allowed = localStorage.getItem(preference) === 'yes'; } catch { /* Session only. */ }
+
+  const settings = document.createElement('details');
+  settings.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:1000;max-width:min(19rem,calc(100vw - 16px));background:#fff;color:#202124;border:1px solid #c5c8cd;border-radius:6px;padding:4px 7px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 1px 4px #0002;text-align:left';
+  const label = document.createElement('summary');
+  label.textContent = '방문 통계';
+  const explanation = document.createElement('p');
+  explanation.textContent = '허용하면 Google Analytics가 쿠키를 사용해 이 작업의 방문을 집계합니다. 아래에서 언제든 끌 수 있습니다.';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  settings.append(label, explanation, toggle);
+  document.body.append(settings);
+
+  function update() {
+    toggle.textContent = allowed ? '방문 통계 끄기' : '방문 통계 허용';
+    window[disabled] = !allowed;
+    if (!allowed || started) return;
+    started = true;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    const referrer = document.referrer ? new URL(document.referrer).origin + '/' : '';
+    const context = { page_location: publicUrl.href, page_referrer: referrer, page_title: document.title };
+    gtag('js', new Date());
+    gtag('config', measurementId, {
+      ...context,
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    gtag('event', 'page_view', { ...context, project_id: projectId });
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+    document.head.append(tag);
+  }
+
+  toggle.addEventListener('click', () => {
+    allowed = !allowed;
+    try { localStorage.setItem(preference, allowed ? 'yes' : 'no'); } catch { /* Session only. */ }
+    update();
+    settings.open = false;
+  });
+  update();
+})();
+</script>
 </body>
 </html>
