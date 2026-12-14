@@ -815,6 +815,7 @@ window.addEventListener("resize", () => { if (geoData) render(); });
       allow_ad_personalization_signals: false,
     });
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    gtag('event', 'project_view', { ...context, project_id: projectId, send_to: measurementId });
     const tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-N6JFFJ7';
