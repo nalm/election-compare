@@ -802,17 +802,22 @@ window.addEventListener("resize", () => { if (geoData) render(); });
     function gtag() { window.dataLayer.push(arguments); }
     const referrer = document.referrer ? new URL(document.referrer).origin + '/' : '';
     const context = { page_location: publicUrl.href, page_referrer: referrer, page_title: document.title };
-    gtag('js', new Date());
-    gtag('config', measurementId, {
+    gtag('consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    gtag('set', {
       ...context,
-      send_page_view: false,
+      project_id: projectId,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
     });
-    gtag('event', 'page_view', { ...context, project_id: projectId });
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     const tag = document.createElement('script');
     tag.async = true;
-    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+    tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-N6JFFJ7';
     document.head.append(tag);
   }
 
